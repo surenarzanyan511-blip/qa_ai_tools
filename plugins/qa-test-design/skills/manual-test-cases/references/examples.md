@@ -1,4 +1,4 @@
-# Worked Example
+# Worked Example 1: from acceptance criteria (Mode A)
 
 ## Input
 
@@ -71,3 +71,104 @@
 | Negative | 3 | 2 | 0 | 5 |
 | Boundary | 0 | 4 | 1 | 5 |
 | **Total** | 6 | 6 | 1 | 13 |
+
+---
+
+# Worked Example 2: existing product, no requirements (Mode B)
+
+## Input
+
+> We have to start testing the public website of a retail bank, `https://www.example-bank.am`. It exists in Armenian (`/hy/`, default) and English (`/en/`), on desktop and mobile. There are no requirements, no documentation and no test cases. We only have the production site, no test accounts. Start with a smoke suite.
+
+## Scope and rules of engagement
+
+```
+Product:            Example Bank public website, https://www.example-bank.am
+Environment:        production (live customers)    Platforms: desktop 1366 px, mobile 412 px
+Languages:          Armenian (hy), English (en)     Browsers: Chrome
+Accounts / roles:   none: guest visitor only
+Allowed:            open public pages, menus, read-only calculators and rate tables, language switch
+Not allowed:        submitting any form (subscribe, card order, loan application, contact),
+                    logging in to online banking, real personal data, load or security testing
+Needs test env:     card order and loan application submission, online banking
+```
+
+## Oracles used
+
+User expectations (links open pages, each section reachable), product consistency (Armenian vs English, desktop vs mobile), claims (the bank's own menu labels and offer pages), statutes and standards (the central bank requires published tariffs and requisites; WCAG basics).
+
+## Feature inventory
+
+| ID | Feature | Location | Description | Impact | Likelihood | Risk | Suite |
+|----|---------|----------|-------------|--------|------------|------|-------|
+| F-01 | Home page | `/hy/`, `/en/` | Hero slider, rates, news, offers, blog | 3 | 2 | 6 | Smoke |
+| F-02 | Header navigation | 6 top menus with dropdown panels; burger menu on mobile | Entry to all products | 3 | 3 | 9 | Smoke, Navigation |
+| F-03 | Language switch | Header → language button | hy ↔ en | 2 | 2 | 4 | Smoke |
+| F-04 | Exchange rates | Home → rates block | Buy / sell per currency, tabs | 3 | 2 | 6 | Smoke, Rates |
+| F-05 | Branches and ATMs | Header → map, `/hy/branches` | Map and lists of branches, ATMs | 2 | 2 | 4 | Smoke |
+| F-06 | Card order form | Home → "Order" | Online card application | 3 | 2 | 6 | Needs test environment |
+| F-07 | Footer and legal pages | Footer | Tariffs, privacy policy, requisites, contacts | 2 | 1 | 2 | Footer |
+
+## Observed behaviour (provisional requirements)
+
+| ID | Feature | Statement | Source | Status |
+|----|---------|-----------|--------|--------|
+| OBS-01 | F-01 | The home page opens in the chosen language with rates, news and blog sections | User expectations | Observed |
+| OBS-02 | F-02 | Every link in the header menus opens a page, never an error page | User expectations | Discrepancy — 5 menu links return 404 |
+| OBS-03 | F-03 | Switching language opens the same page in the other language | Product consistency | Observed |
+| OBS-04 | F-04 | Rates are shown for USD, EUR and RUB with buy and sell values | Comparable products | Observed |
+| OBS-05 | F-01 | All headings on the English page are in English | Product consistency | Discrepancy — main heading is in Armenian |
+| OBS-06 | F-07 | Tariffs, privacy policy and bank requisites are linked from every page | Statutes / regulator | Observed |
+
+OBS-02 and OBS-05 go to bug reporting. The smoke cases below still expect the correct behaviour.
+
+## Exploratory charter
+
+```
+Charter:   Explore the header menus on desktop and mobile with a link check and both languages
+           to discover broken, untranslated or inconsistent menu entries
+Time box:  60 min        Setup: production, Chrome, 1366 px and 412 px, hy and en
+```
+
+## Smoke test cases
+
+| ID | Title | Priority | Type | Preconditions | Steps | Test Data | Expected Result |
+|----|-------|----------|------|---------------|-------|-----------|-----------------|
+| SMK-001 | Verify the home page opens with its main sections when opened in Armenian | High | Smoke | Guest; desktop and mobile | 1. Open `/hy/`<br>2. Close the promo popup if shown | — | Page title "Example Bank"; page language hy; rates, news and blog sections visible (OBS-01) |
+| SMK-002 | Verify the home page opens with its main sections when opened in English | High | Smoke | Guest; desktop and mobile | 1. Open `/en/`<br>2. Close the promo popup if shown | — | Same sections as SMK-001, all headings in English (OBS-01, OBS-05) |
+| SMK-003 | Verify all 6 top-level menus are listed when the header is shown | High | Smoke | Guest; desktop | 1. Open `/hy/`<br>2. Look at the header menu | — | Loans, Deposits, Cards, Account service, Money transfers, Other are visible (F-02) |
+| SMK-004 | Verify every header menu link opens a page when followed | High | Smoke | Guest; desktop | 1. Open each top menu<br>2. Follow every link in its panel | All links in the 6 panels | Every link opens a page; none shows an error page (OBS-02) |
+| SMK-005 | Verify the mobile menu opens when the burger button is tapped | High | Smoke | Guest; mobile 412 px | 1. Open `/hy/`<br>2. Tap the burger button | — | Menu panel opens with the sections and "Branches and ATMs" (F-02) |
+| SMK-006 | Verify the English page opens when the language is switched from Armenian | High | Smoke | Guest; on `/hy/` | 1. Open the language button<br>2. Choose ENG | — | `/en/` opens; page language en; same sections (OBS-03) |
+| SMK-007 | Verify exchange rates are shown when the home page opens | High | Smoke | Guest | 1. Open `/hy/`<br>2. Look at the rates block | — | Rows for USD, EUR and RUB, each with buy and sell values; no empty cells (OBS-04) |
+| SMK-008 | Verify the branches page opens when the map link is used | High | Smoke | Guest; desktop (header link) and mobile (burger menu) | 1. Open `/hy/`<br>2. Open the map / "Branches and ATMs" link | — | Branches page opens with "Branches" and "ATMs" sections (F-05) |
+| SMK-009 | Verify tariffs, privacy policy and requisites are linked when the footer is shown | High | Smoke | Guest | 1. Scroll to the footer<br>2. Open each of the 3 links | — | Each opens its page or document (OBS-06) |
+| SMK-010 | Verify the card order form opens when "Order" is clicked | High | Needs test environment | Guest | 1. Click "Order" on the card block | — | Form opens; **do not submit** on production. Submission needs a test environment (F-06) |
+
+## Traceability matrix
+
+| Feature / OBS | Test Cases / Charters | Test Designed |
+|---------------|-----------------------|---------------|
+| F-01 / OBS-01 | SMK-001, SMK-002 | ✅ |
+| F-01 / OBS-05 | SMK-002 | ✅ |
+| F-02 / OBS-02 | SMK-003, SMK-004, SMK-005, charter | ✅ |
+| F-03 / OBS-03 | SMK-006 | ✅ |
+| F-04 / OBS-04 | SMK-007 | ✅ |
+| F-05 | SMK-008 | ✅ |
+| F-06 | SMK-010 (form opens only) | ✅ |
+| F-07 / OBS-06 | SMK-009 | ✅ |
+
+## Open questions for the product owner
+
+- Should every page have both language versions, or are some Armenian-only by design?
+- Is the first-visit promo popup expected on every page or only on the home page?
+- Can we get a test environment and test accounts for card orders, loan applications and online banking?
+- Which currencies must the rates block always show?
+
+## Test case summary
+
+| Type | High | Medium | Low | Total |
+|------|------|--------|-----|-------|
+| Smoke | 9 | 0 | 0 | 9 |
+| Needs test environment | 1 | 0 | 0 | 1 |
+| **Total** | 10 | 0 | 0 | 10 |
