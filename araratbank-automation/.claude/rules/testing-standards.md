@@ -6,55 +6,48 @@ Always in context. Depth lives in the `automation-conventions` skill; load it be
 
 ```js
 import { test } from "@playwright/test";
-import { CatalogPage } from "../../module_object/CatalogPage";
+import { HomePage } from "../../module_object/HomePage";
 
-test.describe("Catalog browsing", { tag: "@regression" }, () => {
-  let category;
+test.describe("Home page", { tag: "@smoke" }, () => {
+  test("TC01 Open the home page and verify the main sections are shown", async ({ page }) => {
+    const homePage = new HomePage(page);
 
-  test.beforeAll("Test data preparation", () => {
-    category = "Hammer";
-  });
-
-  test("TC05 Filter by a category and verify only that category is listed", async ({ page }) => {
-    const catalogPage = new CatalogPage(page);
-
-    await catalogPage.open_catalog();
-    await catalogPage.filter_products_by_category(category);
-    await catalogPage.assert_every_product_name_contains(category);
+    await homePage.open_home_page();
+    await homePage.assert_main_sections_visible();
   });
 });
 ```
 
 - One `test.describe` per file, tagged **`@smoke`** (in `tests/smoke/`) or **`@regression`** (in `tests/regression/`).
 - Every `test` is **independent**: it gets a fresh browser context, opens its own page through an `open_*` method, and never relies on another test having run first. `fullyParallel: true` will run them in any order.
-- Test data goes in `beforeAll("Test data preparation")` as `let` variables, or in `support/users.js` for accounts.
+- Every test runs in **two projects**, `desktop-chrome` and `mobile-chrome`. A test that only makes sense on one size checks `test.info().project.name` in the module object, never in the spec; prefer writing it so both sizes pass.
+- Test data goes in `beforeAll("Test data preparation")` as `let` variables; expected UI text lives in `support/messages.js`.
 - Titles: `TC<nn> <action> and verify <outcome>`, written as plain language. **85 characters at most**: the list reporter and the HTML report truncate titles, and the cut-off words are the ones that say what the test proves.
 
 ## Hard rules
 
 | Rule                                                                  | Why it bites                                                                                       |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Static waits (`page.waitForTimeout(<ms>)`) are allowed               | Prefer an API response or a web-first assertion when one exists; use a fixed wait when you need it |
+| Public, visitor-only actions (`rules/app-under-test.md` → Scope)      | It is a real bank's production site; anything else needs the bank's permission                     |
+| Never submit a form or type personal data                             | A submitted form reaches real bank staff and systems                                                |
+| Static waits (`page.waitForTimeout(<ms>)`) are allowed               | Prefer a web-first assertion when one exists; use a fixed wait when you need it                    |
 | No `.only`; `forbidOnly: true` in config                              | It silently drops every other test from the run                                                    |
 | `retries` is 1 (config). **Max 3** anywhere                           | A high retry count hides a race instead of fixing it                                               |
-| No `page.goto` in a spec; use an `open_*` method                      | The app's `load` event never fires (third-party widget). `open_url` uses `domcontentloaded`        |
+| Workers stay at 2 (1 in CI)                                           | Keeps the load on the live site to what a couple of visitors would cause                            |
+| No `page.goto` in a spec; use an `open_*` method                      | `open_url` waits for `domcontentloaded` and the page object handles the promo popup                 |
 | No assertions (`expect`) in specs                                     | They belong in `assert_*` methods on the module object (`rules/assertions.md`)                     |
-| No hardcoded selectors, credentials, or expected UI strings in specs  | `support/selectors.js`, `support/users.js`, `support/messages.js`                                  |
+| No hardcoded selectors, personal data, or expected UI strings in specs | `support/selectors.js`, `support/messages.js`                                                      |
 | Methods `snake_case`, variables, args and fields `camelCase`          | Matches the existing code. Every method starts with a verb                                         |
 | No comments in committed code, except the issue URL above a skip      | The method name is the documentation                                                               |
-| Never log in with wrong passwords against the shared demo accounts    | The public site locks an account after repeated failures, and that breaks every other student      |
 
 **The one permitted comment** sits directly above a `test.skip` / `test.fixme` and carries the issue URL:
 
 ```js
-// Cart total ignores discount — https://github.com/testsmith-io/practice-software-testing/issues/123
-test.fixme("TC11 Apply a coupon and verify the total is discounted", async ({ page }) => {});
+// Cards menu "FAQ" link opens 404 — https://<your-site>.atlassian.net/browse/ARB-1
+test.fixme("TC05 Open the FAQ from the Cards menu and verify the FAQ page opens", async ({ page }) => {});
 ```
 
-## The app is shared and public
+## The site is live and changes daily
 
-`practicesoftwaretesting.com` is used by everyone at the same time and its data is reset periodically. So:
-
-- **Assert invariants, not inventory.** "Every result contains *pliers*" survives a data change; "exactly 4 results" does not.
-- **Prefer guest flows.** A guest cart lives in your own browser context; a logged-in cart is shared by everyone who uses that account.
-- **Never change shared account data** (profile, password, address) from a test.
+- **Assert invariants, not content.** "The exchange-rate table lists USD, EUR and RUB with buy and sell values" survives tomorrow; "USD buy is 384.5" does not.
+- **Language is part of the scenario.** Name the language in the test (`hy` or `en`) and take expected text from the matching block in `messages.js`.

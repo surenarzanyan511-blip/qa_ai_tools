@@ -29,6 +29,8 @@ export class PlaywrightMethods {
         return selector.name === undefined
           ? scope.getByRole(selector.role)
           : scope.getByRole(selector.role, { name: substitute_placeholders(selector.name, params), exact: true });
+      case "id":
+        return scope.locator(`#${substitute_placeholders(selector.value, params)}`);
       case "css":
         return scope.locator(substitute_placeholders(selector.value, params));
       default:
@@ -148,5 +150,54 @@ export class PlaywrightMethods {
 
   static assert_amount_equals(actual, expected, description) {
     expect(actual, description).toBeCloseTo(expected, 2);
+  }
+
+  static async hover_on_element_when_visible(scope, selector, params) {
+    const element = this.get_element(scope, selector, params);
+    await expect(element).toBeVisible();
+    await element.hover();
+  }
+
+  static async close_dialog_if_visible(page, dialogSelector, closeButtonSelector, waitMilliseconds = 3000) {
+    const dialog = this.get_element(page, dialogSelector);
+    const appeared = await dialog
+      .waitFor({ state: "visible", timeout: waitMilliseconds })
+      .then(() => true)
+      .catch(() => false);
+    if (!appeared) return false;
+    await this.get_element(dialog, closeButtonSelector).click();
+    await expect(dialog).toBeHidden();
+    return true;
+  }
+
+  static async is_element_visible(scope, selector, params) {
+    return this.get_element(scope, selector, params).isVisible();
+  }
+
+  static async assert_element_hidden(scope, selector, params) {
+    await expect(this.get_element(scope, selector, params)).toBeHidden();
+  }
+
+  static async assert_page_title(page, title) {
+    await expect(page).toHaveTitle(title);
+  }
+
+  static async assert_page_language(page, language) {
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+  }
+
+  static async get_all_link_targets(scope, selector, params) {
+    const hrefs = await this.get_element(scope, selector, params).evaluateAll((links) => links.map((link) => link.href));
+    return [...new Set(hrefs.filter((href) => href.startsWith(environment.url)))];
+  }
+
+  static async assert_link_targets_respond(page, urls) {
+    expect(urls.length, "at least one link target should be checked").toBeGreaterThan(0);
+    const failures = [];
+    for (const url of urls) {
+      const response = await page.request.get(url, { maxRedirects: 5, failOnStatusCode: false });
+      if (response.status() >= 400) failures.push(`${response.status()} ${decodeURI(url)}`);
+    }
+    expect(failures, "every link target should open without an error").toEqual([]);
   }
 }

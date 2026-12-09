@@ -7,36 +7,38 @@ Always in context. Depth lives in `automation-architecture` §2.
 **Every selector is registered in `support/selectors.js` and resolved through `PlaywrightMethods.get_element(scope, SELECTORS.<key>, params)`.**
 
 ```js
-await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.productDetailsAddToCartButton);
-await PlaywrightMethods.check_checkbox(this.page, SELECTORS.categoryCheckbox, { CATEGORY: "Hammer" });
-await PlaywrightMethods.assert_element_has_text(row, SELECTORS.cartRowLinePrice, "$42.45");
+await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.headerMenuItem, { NAME: "Քարտեր" });
+await PlaywrightMethods.assert_element_visible(this.page, SELECTORS.homeExchangeRatesHeading);
+await PlaywrightMethods.click_on_element_when_visible(this.page, SELECTORS.headerBranchesLink, { NAME: headerLabels.branches });
 ```
 
-- `scope` is the `page` or a `Locator`. Scoping to a row or card is how you target one item in a list.
+- `scope` is the `page` or a `Locator`. Scoping to a panel, card or row is how you target one item in a list.
 - `%KEY%` placeholders are filled from `params`. A missing param throws immediately instead of matching nothing.
-- `playwright.config.js` sets `testIdAttribute: "data-test"`, so `by_test_id("add-to-cart")` resolves `[data-test="add-to-cart"]`.
 
 ## Preference order — use the first one that exists
 
-1. `by_test_id("…")`: the app ships a `data-test` attribute on nearly every control. **This is the default.**
-2. `by_role(role, name)`: for accessible controls whose test id is generated (category checkboxes have ULID test ids, so they're located by their label).
-3. `by_css_without_test_id("…")`: **last resort**, only when the app renders neither a test id nor an accessible name. The name is deliberately ugly so it stands out in review. Today there is exactly one: `cartRowRemoveButton` (`a.btn-danger`).
+The site ships **no `data-test` attributes**, so:
+
+1. `by_role(role, name)`: an accessible role with its visible name, e.g. `by_role("link", "Քարտեզ")`, `by_role("heading", "Փոխարժեք")`. **This is the default.** Names are language-specific: keep the Armenian and English texts in `support/messages.js` and pass them through `%NAME%` when a selector is used in both languages.
+2. `by_id("…")`: a stable, meaningful `id` seen in the DOM (`currency-calculate-form`, `currency-buy`). Never a numeric id like `17` or `second-level-80`: those come from the CMS and change.
+3. `by_css("…")`: **last resort**, only when the element has neither an accessible name nor a stable id (icon-only buttons, the promo popup's close button). Scope it as tightly as you can (`#info-modal3 button`) and name the key for what it is.
 
 ## Banned outside `support/selectors.js` and `support/PlaywrightMethods.js`
 
 | Banned                                                       | Instead                                         |
 | ------------------------------------------------------------ | ----------------------------------------------- |
 | `page.locator(".class")`, `page.locator("#id")`, XPath       | `SELECTORS.<key>`                               |
-| `page.getByTestId("…")`, `page.getByRole(…)`, `getByText(…)` | Register it, then use `PlaywrightMethods`       |
-| `nth-child`, text-match XPath, `>> nth=3` positional chains  | Scope to a parent (`row`, `card`) and filter    |
-| Inventing a `data-test` value you have not seen in the DOM   | See below                                       |
+| `page.getByRole(…)`, `getByText(…)`, `getByLabel(…)`         | Register it, then use `PlaywrightMethods`       |
+| Utility classes from the site's CSS (`db fs14 font-medium`)  | They are styling, not structure: they change    |
+| `nth-child`, text-match XPath, `>> nth=3` positional chains  | Scope to a parent (panel, card, row) and filter |
+| Inventing an id or a name you have not seen in the DOM       | See below                                       |
 
 ## Finding a selector — never guess
 
 Look at the live DOM before adding a key:
 
-- Playwright MCP: `browser_navigate` to the page, then `browser_snapshot` and read the `data-test` attributes, or
-- `npx playwright codegen https://practicesoftwaretesting.com/<route>`, or
-- DevTools: `document.querySelectorAll('[data-test]')`.
+- Playwright MCP: `browser_navigate` to the page, then `browser_snapshot` and read roles and names, or
+- `npx playwright codegen https://www.araratbank.am/hy/<route>`, or
+- DevTools: `document.querySelectorAll('[id]')` for stable ids.
 
-If the element really has no `data-test`, say so in your summary and use the next option in the order above. Never invent one.
+If the element really has no accessible name and no stable id, say so in your summary and use `by_css`. Never invent one.
