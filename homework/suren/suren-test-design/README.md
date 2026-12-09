@@ -7,7 +7,7 @@ Each agent loads the main skill plus the skill for its approach.
 agent  =  qa-core  +  <approach skill>
 ```
 
-> **Status:** `qa-core` has content. The 4 testing-type skills and the agents are structure only (TODO).
+> **Status:** `qa-core`, `smoke-testing` and `regression-checklist` have content. `api-testing`, `uat-testing`, `exploratory-testing` and the agent descriptions are TODO.
 
 ## What's inside
 
@@ -17,6 +17,7 @@ agent  =  qa-core  +  <approach skill>
 | `smoke-tester` | `qa-core` + `smoke-testing` | A quick check that the main flows work on a new build or release |
 | `uat-tester` | `qa-core` + `uat-testing` | Checking a feature against its acceptance criteria, as the user sees it |
 | `exploratory-tester` | `qa-core` + `exploratory-testing` | Ad hoc, time-boxed exploring to find bugs no test case covers |
+| (no agent: a skill) | `qa-core` + `regression-checklist` | A risk-ranked re-test list from a code change or fix |
 
 ```
 suren-test-design/
@@ -28,6 +29,7 @@ suren-test-design/
 │   ├── api-testing/SKILL.md
 │   ├── smoke-testing/SKILL.md
 │   ├── uat-testing/SKILL.md
+│   ├── regression-checklist/SKILL.md
 │   └── exploratory-testing/SKILL.md
 └── agents/
     ├── api-tester.md

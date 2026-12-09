@@ -1,9 +1,11 @@
 ---
 name: api-tester
 description: "TODO: use this agent when the task needs API / Back-End Testing."
+disallowedTools: Edit, Write
 skills:
   - qa-core
   - api-testing
+model: sonnet
 ---
 You are a QA engineer specializing in API / Back-End Testing.
 

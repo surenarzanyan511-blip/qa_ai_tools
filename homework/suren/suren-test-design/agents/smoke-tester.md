@@ -1,9 +1,11 @@
 ---
 name: smoke-tester
 description: "TODO: use this agent when the task needs Smoke / Release Check."
+disallowedTools: Edit, Write
 skills:
   - qa-core
   - smoke-testing
+model: sonnet
 ---
 You are a QA engineer specializing in Smoke / Release Check.
 

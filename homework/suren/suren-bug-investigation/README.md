@@ -6,17 +6,30 @@ Bug investigation by testing type, on a shared `bug-core` skill.
 bug skill  =  bug-core  +  <type>-bug-investigation
 ```
 
-> **Status:** `bug-core` has content. The type skills are structure only (TODO).
+> **Status:** `bug-core` and the `bug-investigator` agent have content. The type skills are partly TODO.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
-| `bug-core` | Asks Jira which fields a Bug needs, fills them, puts the rest in the description, and creates the bug after approval |
+| `bug-core` | The investigation flow (triage → reproduce → root cause → report), then the Jira fields: fills what the project requires, puts the rest in the description, creates the bug after approval |
 | `api-bug-investigation` | API bugs: requests, responses, status codes |
 | `smoke-bug-investigation` | Bugs that block a main flow on a new build |
 | `uat-bug-investigation` | Bugs against acceptance criteria |
 | `exploratory-bug-investigation` | Bugs found while exploring, from session notes |
+
+## Agent
+
+| Agent | Loads | What it does |
+|---|---|---|
+| `bug-investigator` | `bug-core` | Investigates one bug end to end and answers REPRODUCED / NOT REPRODUCED with evidence, the root cause (with proof) and a bug draft. Read-only: it can't edit files and never creates a Jira issue on its own |
+
+Run it (course Lesson 3):
+
+- **Automatic:** "Investigate SCRUM-12": Claude picks it from the description
+- **By name:** "Use the bug-investigator agent on SCRUM-12"
+- **Always this agent:** `@agent-suren-bug-investigation:bug-investigator <steps, expected, actual>`
+- **Whole session:** `claude --agent suren-bug-investigation:bug-investigator`
 
 ## How it fits with the course plugin
 

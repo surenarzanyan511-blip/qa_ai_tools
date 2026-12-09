@@ -14,7 +14,22 @@ GitHub: [@surenarzanyan511-blip](https://github.com/surenarzanyan511-blip)
 | 2 | My QA plugins, the same split as the course plugins (structure only): | | `homework/suren-qa-roles` |
 |   | Test design: testing types (API, smoke, UAT, exploratory) on a shared `qa-core` skill | [`suren-test-design/`](suren-test-design/) | |
 |   | Bug investigation: `bug-core` (Jira fields + flow) and one bug skill per testing type | [`suren-bug-investigation/`](suren-bug-investigation/) | |
-|   | Automation (empty, for later) | [`suren-automation/`](suren-automation/) | |
+|   | Automation: `/run-test` command (Lesson 4) | [`suren-automation/`](suren-automation/) | |
+
+## How my plugins fit together
+
+Three plugins, the same split as the course plugins. Each has one **core** skill that the others build on:
+
+| Plugin | Core skill | Builds on it | Agents | Commands |
+|---|---|---|---|---|
+| [`suren-test-design`](suren-test-design/) | `qa-core`: how a QA works, report format | `smoke-testing`, `regression-checklist`, `api-`, `uat-`, `exploratory-testing` | one tester per type | — |
+| [`suren-bug-investigation`](suren-bug-investigation/) | `bug-core`: investigation flow + Jira fields | one bug skill per type | `bug-investigator` | — |
+| [`suren-automation`](suren-automation/) | — | — | — | `/run-test` |
+
+- **Skill = how** (a recipe), **agent = who** (a worker that follows skills), **command = a skill you start with `/name`**.
+- Agents are read-only: they look and report, they don't change code or create Jira issues without approval.
+- Test design and bug reports themselves reuse the course skills (`manual-test-cases`, `bug-report`) instead of copying them.
+- Install on this PC from the local marketplace in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) (`suren-qa`).
 
 ## Test reports
 

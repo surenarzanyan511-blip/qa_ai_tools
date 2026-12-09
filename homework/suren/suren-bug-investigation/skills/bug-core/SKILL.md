@@ -1,15 +1,49 @@
 ---
 name: bug-core
-description: Shared foundation for creating a bug in Jira. Finds which fields the Jira project requires for a Bug, fills them, and puts everything else in the description. Use before creating or updating any bug in Jira, together with the course's bug-report skill. Not for writing the report text itself (bug-report does that) or for investigating the cause (the type-specific bug skills do that).
+description: Shared foundation for investigating a bug and creating it in Jira. Runs the investigation flow (triage, reproduce, root cause, report), then finds which fields the Jira project requires for a Bug, fills them, and puts everything else in the description. Use when a bug is reported, a test fails, or a bug has to be created or updated in Jira, together with the course's bug-report skill. Not for writing the report text itself (bug-report does that).
 ---
 
 # Bug Core
 
-The shared foundation for every bug skill in this plugin. It answers two questions:
-**which Jira fields does this bug need**, and **where does each piece of information go**.
+The shared foundation for every bug skill in this plugin. It answers three questions:
+**how to investigate a bug**, **which Jira fields the bug needs**, and **where each piece of
+information goes**. The type skills (API, smoke, UAT, exploratory) add what is specific to
+their kind of bug.
 
 The report's content and format come from `qa-bug-investigation:bug-report` (title format,
 required information, severity, Jira template, approval). This skill doesn't repeat them.
+
+## Investigation flow
+
+From a vague ticket to a bug with evidence (course Lesson 3).
+
+| # | Step | What to do | Output |
+|---|------|------------|--------|
+| 1 | **Triage** | Read the ticket (Atlassian MCP). Summarise the bug in one line. List the steps. List what is missing: browser, user role, product, quantity, version | One-line summary + list of missing information |
+| 2 | **Reproduce** | Follow the steps in a real browser (Playwright MCP). Collect console errors and failed API calls. Find the edge of the bug: try values around it (e.g. quantity 1, 2, 9, 10, 11) | **REPRODUCED** or **NOT REPRODUCED**, with evidence and the rule ("wrong from 10 items") |
+| 3 | **Root cause** | Read-only (plan mode). Find where the behaviour comes from: the failing API call, then the code or log behind it. Use `git log` / `git blame` to see when it broke | File, line and log, or "root cause not found" |
+| 4 | **Report** | Write the bug with `bug-report`, create it with the Jira flow below | Bug key, created only after approval |
+
+If the bug is NOT REPRODUCED, stop and ask what was different (account, data, browser), instead
+of guessing.
+
+### Check the result like a new tester's work
+
+- **Proof, not a story.** A root cause needs a file, a line and a log. "Probably" is not proof.
+- **Predict a new case.** If the cause is right, it names a new input that also fails. Try it.
+- **Compare with clean.** Run the same steps on the clean site. No bug there is a good sign.
+
+The root cause goes in the investigation result for the developer, **not** in the bug report
+itself. The report states only observed facts, as `bug-report` requires.
+
+### Environments
+
+| Site | Use it for |
+|---|---|
+| `https://with-bugs.practicesoftwaretesting.com` (API: `api-with-bugs.…`) | Practice: bugs are planted here |
+| `https://practicesoftwaretesting.com` (API: `api.…`) | The clean version, to compare against |
+
+Test accounts only. Never production or customer data.
 
 ## What every bug must contain
 

@@ -27,7 +27,7 @@
     {
       "name": "suren-automation",
       "source": "./suren-automation",
-      "description": "Test automation skills and agents. Not yet implemented.",
+      "description": "Commands for automated tests: /run-test runs Playwright tests and explains failures.",
       "version": "0.0.1",
       "category": "testing",
       "keywords": ["qa", "automation"]
