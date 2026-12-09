@@ -1,0 +1,78 @@
+suite,title,description,preconditions,postconditions,priority,severity,type,behavior,automation,status,steps_actions,steps_result,steps_data
+"Smoke","Verify the Armenian home page opens with its main sections","F-01 / OBS-01. Oracle: product consistency, user expectations","Guest (not logged in); desktop Chrome and mobile (Pixel 7)","","high","blocker","smoke","positive","to-be-automated","actual","1. Open https://www.araratbank.am/
+2. Close the app-install banner if shown","1. Browser is redirected to /hy/; page title is 'Araratbank'; no error page
+2. Header, main banner, Exchange rates block, 'Our addresses' block and footer are visible",""
+"Smoke","Verify the English home page opens when ENG is selected","F-02 / OBS-02. Oracle: product consistency (hy vs en)","Guest; home page /hy/ open","","high","critical","smoke","positive","to-be-automated","actual","1. In the header click the language switch (ՀԱՅ)
+2. Select ENG","1. Language list opens with ՀԱՅ and ENG
+2. https://www.araratbank.am/en/ opens; menu and block titles are in English","ENG"
+"Smoke","Verify the language switch returns to Armenian from the English site","F-02 / OBS-02. Oracle: product consistency","Guest; /en/ open","","high","critical","smoke","positive","to-be-automated","actual","1. Click the language switch
+2. Select ՀԱՅ","1. Language list opens
+2. /hy/ opens; menu is in Armenian","ՀԱՅ"
+"Smoke","Verify the top-level segment tabs open their sections","F-03 / OBS-03. Oracle: product consistency","Guest; /hy/ open","","high","critical","smoke","positive","to-be-automated","actual","1. Click 'Անհատ' (Individual)
+2. Click 'Բիզնես' (Business)
+3. Click 'Թվային բանկ' (Digital bank)
+4. Click 'Ներդրումային բանկ' (Investment bank)","1. Individual menu is shown (Lending, Deposits, Cards, Accounts, Transfers, Other)
+2. Business menu is shown
+3. Digital bank menu is shown (AraratMobile, Apple Pay, Google Pay, Internet bank)
+4. Investment bank menu is shown",""
+"Smoke","Verify each Individual main-menu item opens a working page","F-03 / OBS-04. Oracle: user expectations (no broken links)","Guest; /hy/ open, 'Անհատ' tab active","","high","critical","smoke","positive","to-be-automated","actual","1. Hover 'Վարկավորում' (Lending) and click 'Սպառողական վարկեր'
+2. Return; hover 'Ավանդներ' (Deposits) and click its section link
+3. Return; hover 'Քարտեր' (Cards) and click 'Arca' cards
+4. Return; hover 'Այլ' (Other) and click 'Հաճախ տրվող հարցեր' (FAQ)","1. /hy/sparoxakan-varker/ opens with a list of consumer loans
+2. /hy/avandner/ opens with a list of deposits
+3. /hy/arca-carder/ opens with a list of cards
+4. FAQ page opens with questions and answers (no 404)","Note: on 2026-12-09 /hy/FAQ/ returned 404 — see bug BUG-01"
+"Smoke","Verify each Business main-menu item opens a working page","F-04 / OBS-05. Oracle: user expectations (no broken links)","Guest; /hy/ open, 'Բիզնես' tab active","","high","critical","smoke","positive","to-be-automated","actual","1. Open Lending and click 'Բիզնես վարկեր'
+2. Return; open Lending and click 'Լիզինգ' (Leasing)
+3. Return; click 'Հաճախ տրվող հարցեր' (FAQ) in the Business menu
+4. Return; open Deposits and click 'Ավանդ'","1. /hy/business-varker/ opens with business loans
+2. Leasing list page opens (no 404)
+3. Business FAQ page opens (no 404)
+4. /hy/avandner-nerdrumner-biznes/ opens","Note: on 2026-12-09 Leasing (href 'hy/lizing' -> /hy/hy/lizing) and FAQ (/hy/հաճախ-տրվող-հարցեր/) returned 404 — see BUG-02, BUG-03"
+"Smoke","Verify a product detail page opens from the menu","F-05 / OBS-06. Oracle: claims (product page content)","Guest; /hy/ open","","high","critical","smoke","positive","to-be-automated","actual","1. Hover 'Վարկավորում' and click the first consumer-loan product in the submenu","1. Product page opens with title, conditions (rate, term, amount) and no error page",""
+"Smoke","Verify the exchange rates block shows cash rates for main currencies","F-06 / OBS-07. Oracle: statutes (CBA rules), user expectations","Guest; /hy/ open","","high","critical","smoke","positive","to-be-automated","actual","1. Scroll to the 'Փոխարժեք' (Exchange rates) block
+2. Check the 'Կանխիկ' (Cash) tab","1. Block shows tabs Cash, Non-cash, Gold, Calculator
+2. Rows USD, EUR, RUB each show Buy, Sell and CB values as positive numbers; Buy < Sell",""
+"Smoke","Verify the exchange rates tabs switch content","F-06 / OBS-07. Oracle: product consistency","Guest; /hy/ open, rates block visible","","high","major","smoke","positive","to-be-automated","actual","1. Click 'Անկանխիկ' (Non-cash)
+2. Click 'Ոսկի' (Gold)
+3. Click 'Հաշվիչ' (Calculator)","1. Non-cash rates table is shown with numeric values
+2. Gold prices are shown
+3. Currency calculator with two amount fields and currency selectors is shown",""
+"Smoke","Verify the currency calculator converts an amount","F-06 / OBS-08. Oracle: user expectations (amount × rate)","Guest; /hy/ open, Calculator tab active","","high","major","smoke","positive","to-be-automated","actual","1. Enter 100 in the first amount field with USD selected
+2. Read the result field","1. Value is accepted
+2. Result in AMD is shown and equals 100 × the displayed USD buy/sell rate (per selected operation)","100 USD"
+"Smoke","Verify the site search returns results","F-07 / OBS-09. Oracle: user expectations","Guest; /hy/ open","","high","major","smoke","positive","to-be-automated","actual","1. Click the search icon in the header
+2. Type 'քարտ' and press Enter","1. Search field opens
+2. /hy/search/?q=քարտ opens with a list of results linking to card pages","քարտ"
+"Smoke","Verify the Branches page shows the map and branch list","F-08 / OBS-10. Oracle: claims ('Our addresses'), user expectations","Guest; /hy/ open","","high","critical","smoke","positive","to-be-automated","actual","1. Click 'Քարտեզ' (Map) in the header","1. /hy/branches opens; map is visible; list of branches with address and working hours is shown",""
+"Smoke","Verify the Online banking header link is present and its target responds","F-09 / OBS-11. Oracle: claims (Online banking menu). Scope: link check only — do not open or use the Online banking area","Guest; /hy/ open. Do NOT log in or enter the Online banking area","","high","blocker","smoke","positive","to-be-automated","actual","1. Check the header for 'Օնլայն բանկինգ'
+2. Request the link target with a single GET (DevTools / automated link check)","1. 'Օնլայն բանկինգ' link is visible in the header on desktop and in the mobile menu
+2. Target /hy/առցանց-բանկինգ answers 200 over HTTPS",""
+"Smoke","Verify the header phone number is a callable link","F-10 / OBS-12. Oracle: user expectations","Guest; /hy/ open (mobile)","","high","major","smoke","positive","to-be-automated","actual","1. Check the phone number in the header","1. '+374 10 59 23 23' is shown and is a tel:+37410592323 link (do not call)",""
+"Smoke","Verify the mobile app store links point to the AraratMobile app","F-11 / OBS-13. Oracle: claims (app download)","Guest; /hy/ open","","high","major","smoke","positive","to-be-automated","actual","1. In the footer click the App Store badge
+2. In the footer click the Google Play badge","1. apps.apple.com page of AraratMobile opens
+2. play.google.com page of am.araratbank.araratbankmobile opens",""
+"Smoke","Verify the Notifications list opens from the header","F-12 / OBS-14. Oracle: statutes (customer notifications)","Guest; /hy/ open","","high","major","smoke","positive","to-be-automated","actual","1. Click the notifications (bell) icon in the header
+2. Click 'ավելին' (more)","1. Latest notifications are listed with date and time
+2. /hy/ծանուցումներ/ opens with the full list",""
+"Smoke","Verify the main footer links open working pages","F-13 / OBS-15. Oracle: statutes (CBA disclosure), user expectations","Guest; /hy/ open","","high","critical","smoke","positive","to-be-automated","actual","1. Click 'Մատուցվող ծառայությունների սակագներ' (Tariffs)
+2. Click 'Գաղտնիության քաղաքականություն' (Privacy policy)
+3. Click 'Բանկի ռեկվիզիտներ' (Bank details)
+4. Click 'Կապ մեզ հետ' (Contact us)
+5. Click 'Կայքի քարտեզ' (Site map)","1. Tariffs page opens
+2. Privacy policy text opens
+3. Bank details page opens
+4. Contact page opens (do not submit the form)
+5. Site map page opens with links to site sections",""
+"Smoke","Verify the footer regulator and social links are present","F-13 / OBS-16. Oracle: statutes (CBA, FSM link), image","Guest; /hy/ open","","high","minor","smoke","positive","to-be-automated","actual","1. Check the footer partner/regulator logos
+2. Check the social icons","1. Links to cba.am and fsm.am are present
+2. Facebook, Instagram, X, YouTube, LinkedIn, Telegram links are present and open in a new tab",""
+"Smoke","Verify an unknown URL shows a branded 404 page","F-14 / OBS-17. Oracle: user expectations","Guest","","high","minor","smoke","negative","to-be-automated","actual","1. Open https://www.araratbank.am/hy/nonexistent-xyz/","1. HTTP 404; branded '404' page with header and a way back to home",""
+"Smoke","Verify the home page layout on mobile","F-15 / OBS-18. Oracle: user expectations (responsive)","Guest; mobile viewport (Pixel 7 / 412×915)","","high","critical","smoke","positive","to-be-automated","actual","1. Open https://www.araratbank.am/hy/
+2. Open the burger menu
+3. Tap 'Քարտեզ'","1. Page fits the screen width with no horizontal scroll
+2. Menu opens with the segment tabs and sections
+3. Branches page opens",""
+"Smoke","Verify the site is served over HTTPS without console errors on home","F-16 / OBS-19. Oracle: statutes / security norms","Guest; DevTools open","","high","major","smoke","positive","to-be-automated","actual","1. Open http://www.araratbank.am/
+2. Check the address bar and the Console","1. Redirects to https://www.araratbank.am/hy/ with a valid certificate
+2. No JavaScript errors in the Console","Note: on 2026-12-09 the home page logged console errors — investigate (BUG-04 candidate)"
