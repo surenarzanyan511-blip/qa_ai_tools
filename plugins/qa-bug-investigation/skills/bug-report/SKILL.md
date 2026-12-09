@@ -65,7 +65,7 @@ Not required to start, but add it whenever it is known, and ask for it when it m
 8. **Collect evidence.** Reference screenshots, videos, logs, network requests, console errors. Quote error messages exactly.
 9. **Write the report** in the format from `references/bug-report-template.md`.
 10. **Review** against the checklist below before presenting.
-11. **Present the draft and wait for approval.** See **Approval** below.
+11. **Create the bug marked NOT REVIEWED**, then give the user its ID or link. See **Creating the bug and review status** below. (In approval mode: present the draft and wait for approval instead.)
 
 ### Before you conclude
 
@@ -146,7 +146,7 @@ When the team keeps bugs in a Notion database, follow that database instead of t
    - **Attachments** — screenshots or a video, each with a one-line caption
 4. **Lists must restart at 1.** Put every label in its own paragraph with a blank line before the next list; otherwise Notion merges Steps, Actual and Expected into one long numbered list. After writing, read the page back once and check the numbering.
 5. **Edit safely:** fetch the page right before changing it (people edit bug pages by hand) and keep existing images and videos.
-6. Set Status to the database's "not started" value for new bugs. The **Approval** rule applies here exactly as for Jira.
+6. Set Status to the database's "not started" value for new bugs. The **NOT REVIEWED** marking (and approval mode, when requested) applies here exactly as for Jira.
 
 ### Bug table in a test report
 
@@ -165,9 +165,32 @@ When asked to retest bugs after a fix or a new build:
    - Rewrite the report so it describes the **current** behavior (Actual, Expected, title). Don't append "retest" lines that leave outdated text above them.
    - If only part of the problem remains, rewrite the report around that part; it may become an improvement with a lower severity.
    - Status: Fixed → Done; Changed but still wrong → In progress; otherwise leave it.
-   - New problems found during a recheck are listed in the summary. File them only after the user asks and approves each one.
+   - New problems found during a recheck are listed in the summary. File them only after the user asks; when filed, each one is marked NOT REVIEWED like any other bug Claude creates.
 
-## Approval
+## Creating the bug and review status
+
+**Default: create the bug automatically, and always mark it NOT REVIEWED.** A person must review every bug Claude creates before anyone acts on it.
+
+Once every required item is known and the report passes the review checklist, create it in the destination (Jira, the Notion bug database, or the file the user named) without waiting for approval, and mark it in **all** of these places:
+
+| Where | Jira | Notion database | File / report table |
+|-------|------|-----------------|---------------------|
+| Title | Summary starts with `[NOT REVIEWED]`, before the bug type: `[NOT REVIEWED] [FE] Checkout: …` | Title starts with `[NOT REVIEWED]` after the number: `13 — [NOT REVIEWED] …` | Title or row starts with `[NOT REVIEWED]` |
+| Tag | Label `not-reviewed` | A "Not reviewed" option only if the database already has one; never add new property values | — |
+| First line of the body | `⚠️ NOT REVIEWED — created automatically by Claude. A person must review this bug before work starts.` | Same line, as a callout or bold paragraph at the top | Same line |
+
+Rules:
+
+- **The required-information gate still applies.** If anything required is missing, ask for it first; never create a bug with invented or placeholder content just because creation is automatic.
+- **Search for duplicates before creating.** Look in the destination for an open bug with the same area and symptom. If one exists, don't create a new one: tell the user and suggest adding the new evidence to it.
+- **If no destination is known** (no tracker or database named in the request or the project), ask once where to create it.
+- **After creating,** tell the user the ID or link of each bug and that it is marked NOT REVIEWED.
+- **Only a person clears the mark.** Remove `[NOT REVIEWED]`, the label and the warning line only when the user says this bug has been reviewed. Claude editing its own bug later does not count as a review: the mark stays.
+- One bug, one mark: every bug Claude creates gets it, including bugs split out of one input and bugs filed during a recheck.
+
+### Approval mode (on request)
+
+When the user asks to approve bugs before they are created ("draft only", "show me first", "ask before creating"), or the destination is one where the user asked for approval, use this stricter mode instead:
 
 **Never create the bug without the user's explicit approval.**
 
@@ -176,6 +199,8 @@ When asked to retest bugs after a fix or a new build:
 - If the user asks for changes, update the draft, show it again and ask for approval again.
 - This applies to every way of creating the bug: Jira (including through a Jira/Atlassian tool), any other issue tracker, or saving it as a file.
 - One approval covers one bug only. Each new bug needs its own approval.
+
+A bug created in approval mode was reviewed by the user, so it does not get the NOT REVIEWED mark.
 
 ## Review checklist
 
@@ -188,7 +213,8 @@ When asked to retest bugs after a fix or a new build:
 - [ ] Severity is set and justified
 - [ ] Evidence is referenced; error messages are quoted exactly
 - [ ] Only observed facts — no root-cause guesses
-- [ ] Draft shown to the user — bug not created until the user explicitly approves
+- [ ] Bug created with `[NOT REVIEWED]` in the title, the `not-reviewed` label (Jira) and the warning line at the top of the body — or, in approval mode, not created until the user explicitly approves
+- [ ] No duplicate of an existing open bug; the user got the new bug's ID or link
 - [ ] It is really a bug, not an improvement or a "not sure" question for the product owner
 - [ ] Reproducibility is stated, including what was not verified
 - [ ] Test context names only the state the bug depends on, with no personal data

@@ -2,6 +2,8 @@
 
 Shows the full flow: rough notes → asking for missing information → draft → approval.
 
+> This example uses **approval mode** (the user asked to see the draft first). By default the skill creates the bug right after step 4 instead, with `[NOT REVIEWED]` in the summary, the `not-reviewed` label and the warning line at the top of the description; see **Creating the bug and review status** in `SKILL.md`.
+
 ## 1. User input
 
 > Coupon bug on checkout. I added SAVE10, total went down, then I removed the coupon and the total stayed discounted. Chrome on my Mac, staging.

@@ -37,7 +37,7 @@ qa-ai-tools/
 | Plugin | Status | What it does |
 |--------|--------|--------------|
 | `qa-test-design` | ✅ Ready | `manual-test-cases` skill: designs manual test cases from requirements using EP, BVA, decision tables and state transitions, with a traceability matrix |
-| `qa-bug-investigation` | ✅ Ready | `bug-report` skill: writes reproducible bug reports in Jira format with an `[FE]`/`[BE]`/`[UI]` title prefix and severity; asks for missing required information and creates the bug only after explicit approval |
+| `qa-bug-investigation` | ✅ Ready | `bug-report` skill: writes reproducible bug reports in Jira format with an `[FE]`/`[BE]`/`[UI]` title prefix and severity; asks for missing required information, then creates the bug marked `[NOT REVIEWED]` for a person to review (or waits for explicit approval when asked to) |
 | `qa-automation` | 🚧 Lessons 4–5 | Test automation skills and agents |
 
 Only finished plugins are listed in `marketplace.json`. Add a plugin there when it has content.
