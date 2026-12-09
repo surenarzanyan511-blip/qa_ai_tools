@@ -1,7 +1,7 @@
 {
   "name": "qa-bug-investigation",
   "version": "0.1.0",
-  "description": "Write clear, reproducible bug reports in Jira or Notion format, created automatically and marked NOT REVIEWED until a person reviews them.",
+  "description": "Write clear, reproducible bug reports in Jira format, created only after user approval.",
   "author": {
     "name": "Lusine"
   },
