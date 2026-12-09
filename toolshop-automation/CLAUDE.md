@@ -133,6 +133,7 @@ support/
 | TC24 | regression | Checkout flow: adding 1 + 3 items updates the cart badge to 1, then 4 |
 | TC25 | regression | Checkout flow: cart lines (1 × $14.15, 3 × $48.41) and total $159.38 |
 | TC26 | regression | Checkout flow: Proceed to checkout opens the Sign-in step |
+| TC29 | regression | Search "pliers" → add Pliers × 1: cart line 1 × $12.01, total $12.01 |
 
 ---
 

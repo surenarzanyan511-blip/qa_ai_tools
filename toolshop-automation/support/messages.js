@@ -56,4 +56,10 @@ export const productDetails = {
       { name: "Weight", value: "2100", unit: "g" },
     ],
   },
+  pliers: {
+    name: "Pliers",
+    category: "Pliers",
+    brand: "ForgeFlex Tools",
+    price: 12.01,
+  },
 };
